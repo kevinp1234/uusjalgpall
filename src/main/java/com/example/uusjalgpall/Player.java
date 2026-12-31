@@ -1,15 +1,18 @@
 package com.example.uusjalgpall;
 
+import com.fasterxml.jackson.annotation.JsonManagedReference;
 import com.fasterxml.jackson.annotation.JsonPropertyOrder;
 import jakarta.persistence.*;
 import java.time.LocalDate;
+import java.time.Period;
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.List;
 
 @JsonPropertyOrder({
-        "id", "name", "nationality", "club", "birthdate", "height",
-        "position", "preferredFoot", "speed10m", "speed30m", "masTest", "goals", "assists"
+        "id", "name", "nationality", "club", "birthdate", "age",
+        "height", "position", "preferredFoot", "latestRecord", "records"
 })
-
-
 @Entity
 @Table(name = "players")
 public class Player {
@@ -26,17 +29,23 @@ public class Player {
     private String position;
     private String preferredFoot;
 
-    @Column(name = "speed_10m")
-    private Double speed10m;
-
-    @Column(name = "speed_30m")
-    private Double speed30m;
-
-    private Double masTest;
-    private Integer goals;
-    private Integer assists;
+    @OneToMany(mappedBy = "player", cascade = CascadeType.ALL, orphanRemoval = true)
+    @OrderBy("recordDate DESC")
+    @JsonManagedReference
+    private List<PlayerRecord> records = new ArrayList<>();
 
     public Player() {}
+
+    public int getAge() {
+        if (this.birthdate == null) return 0;
+        return Period.between(this.birthdate, LocalDate.now()).getYears();
+    }
+
+    public PlayerRecord getLatestRecord() {
+        return records.stream()
+                .max(Comparator.comparing(PlayerRecord::getRecordDate))
+                .orElse(null);
+    }
 
     public Long getId() { return id; }
     public void setId(Long id) { this.id = id; }
@@ -62,18 +71,6 @@ public class Player {
     public String getPreferredFoot() { return preferredFoot; }
     public void setPreferredFoot(String preferredFoot) { this.preferredFoot = preferredFoot; }
 
-    public Double getSpeed10m() { return speed10m; }
-    public void setSpeed10m(Double speed10m) { this.speed10m = speed10m; }
-
-    public Double getSpeed30m() { return speed30m; }
-    public void setSpeed30m(Double speed30m) { this.speed30m = speed30m; }
-
-    public Double getMasTest() { return masTest; }
-    public void setMasTest(Double masTest) { this.masTest = masTest; }
-
-    public Integer getGoals() { return goals; }
-    public void setGoals(Integer goals) { this.goals = goals; }
-
-    public Integer getAssists() { return assists; }
-    public void setAssists(Integer assists) { this.assists = assists; }
+    public List<PlayerRecord> getRecords() { return records; }
+    public void setRecords(List<PlayerRecord> records) { this.records = records; }
 }

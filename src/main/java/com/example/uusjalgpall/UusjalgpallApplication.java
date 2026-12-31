@@ -10,4 +10,7 @@ public class UusjalgpallApplication {
         SpringApplication.run(UusjalgpallApplication.class, args);
     }
 
+
 }
+
+
