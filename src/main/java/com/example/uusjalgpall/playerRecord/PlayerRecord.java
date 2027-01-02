@@ -1,7 +1,9 @@
-package com.example.uusjalgpall;
+package com.example.uusjalgpall.playerRecord;
 
 import com.fasterxml.jackson.annotation.JsonBackReference;
 import jakarta.persistence.*;
+import com.example.uusjalgpall.player.Player;
+
 import java.time.LocalDate;
 
 @Entity

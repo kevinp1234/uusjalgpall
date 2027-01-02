@@ -1,4 +1,4 @@
-package com.example.uusjalgpall;
+package com.example.uusjalgpall.player;
 
 import org.springframework.data.jpa.repository.JpaRepository;
 

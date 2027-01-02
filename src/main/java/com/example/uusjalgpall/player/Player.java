@@ -1,9 +1,11 @@
-package com.example.uusjalgpall;
+package com.example.uusjalgpall.player;
 
+import com.example.uusjalgpall.playerRecord.PlayerRecord;
 import com.fasterxml.jackson.annotation.JsonManagedReference;
 import com.fasterxml.jackson.annotation.JsonPropertyOrder;
 import jakarta.persistence.*;
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.time.Period;
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -11,7 +13,7 @@ import java.util.List;
 
 @JsonPropertyOrder({
         "id", "name", "nationality", "club", "birthdate", "age",
-        "height", "position", "preferredFoot", "latestRecord", "records"
+        "height", "position", "preferredFoot", "imageUrl", "updatedAt", "latestRecord", "records"
 })
 @Entity
 @Table(name = "players")
@@ -28,6 +30,16 @@ public class Player {
     private Integer height;
     private String position;
     private String preferredFoot;
+    private LocalDateTime updatedAt;
+
+    // Player.java
+    @Column(length = 500)
+    private String imageUrl;
+
+    public String getImageUrl() { return imageUrl; }
+    public void setImageUrl(String imageUrl) { this.imageUrl = imageUrl; }
+
+
 
     @OneToMany(mappedBy = "player", cascade = CascadeType.ALL, orphanRemoval = true)
     @OrderBy("recordDate DESC")
@@ -35,6 +47,12 @@ public class Player {
     private List<PlayerRecord> records = new ArrayList<>();
 
     public Player() {}
+
+    @PrePersist
+    @PreUpdate
+    public void updateTimestamp() {
+        this.updatedAt = LocalDateTime.now();
+    }
 
     public int getAge() {
         if (this.birthdate == null) return 0;
@@ -70,6 +88,9 @@ public class Player {
 
     public String getPreferredFoot() { return preferredFoot; }
     public void setPreferredFoot(String preferredFoot) { this.preferredFoot = preferredFoot; }
+
+    public LocalDateTime getUpdatedAt() { return updatedAt; }
+    public void setUpdatedAt(LocalDateTime updatedAt) { this.updatedAt = updatedAt; }
 
     public List<PlayerRecord> getRecords() { return records; }
     public void setRecords(List<PlayerRecord> records) { this.records = records; }
